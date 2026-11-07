@@ -4,9 +4,17 @@ Naoto Iwase, Yuki Ichihara, Mohammad Atif Quamar, Junpei Komiyama
 
 [arXiv](https://arxiv.org/abs/2605.07654) | [Project page](https://naoto-iwase.github.io/prefix-consistency-page) | [Data](DATA.md)
 
-*News: Our paper has been accepted to NeurIPS 2026!*
+*News: Our paper has been accepted to [NeurIPS 2026](https://neurips.cc/virtual/2026/loc/sydney/poster/154913)!*
 
 When we truncate a Chain-of-Thought (CoT) partway through and regenerate the remainder, traces with correct answers reproduce their original answer more often than traces with wrong answers. We use this gap as a reliability signal, *prefix consistency*, that weights majority voting without access to logits or self-rating prompts.
+
+<p align="center">
+  <a href="https://naoto-iwase.github.io/prefix-consistency-page">
+    <img src="https://naoto-iwase.github.io/prefix-consistency-page/static/images/prefix-consistency.gif" width="800" alt="Prefix consistency: truncate a chain of thought, regenerate the remainder, and compare the answers.">
+  </a>
+</p>
+
+<p align="center"><em>Truncate a chain of thought, regenerate the remainder, and measure how often the original answer reappears.</em></p>
 
 ## Repository structure
 
