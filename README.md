@@ -2,7 +2,7 @@
 
 Naoto Iwase, Yuki Ichihara, Mohammad Atif Quamar, Junpei Komiyama
 
-[arXiv](https://arxiv.org/abs/2605.07654) | [Project page](https://naoto-iwase.github.io/prefix-consistency-page) | [Data (Zenodo)](https://doi.org/10.5281/zenodo.20082164)
+[arXiv](https://arxiv.org/abs/2605.07654) | [Project page](https://naoto-iwase.github.io/prefix-consistency-page) | [Data](DATA.md)
 
 *News: Our paper has been accepted to NeurIPS 2026!*
 
@@ -32,6 +32,8 @@ bash analysis/run_paper_all.sh
 ```
 
 Writes every table and figure into `paper-out/{tables,figures}/`.
+
+For raw generation outputs, see [DATA.md](DATA.md).
 
 ## Workspace layout
 
