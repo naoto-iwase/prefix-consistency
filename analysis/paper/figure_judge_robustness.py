@@ -31,8 +31,8 @@ Usage:
     uv run --script paper/figure_judge_robustness.py \\
         --self-root ../data-self-judge \\
         --external-root ../data-external-judge \\
-        --out-fig-lead ../../overleaf/figures/fig_judge_robustness_lead.pdf \\
-        --out-fig-grid ../../overleaf/figures/fig_judge_robustness_grid.pdf \\
+        --out-fig-lead ../../overleaf/figures/judge_robustness_summary.pdf \\
+        --out-fig-grid ../../overleaf/figures/judge_robustness_grid.pdf \\
         --out-table   ../../overleaf/tables/table_judge_robustness.tex
 """
 

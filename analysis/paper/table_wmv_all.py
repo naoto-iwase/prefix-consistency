@@ -153,7 +153,7 @@ def generate_tex(
         f"\\caption{{\\textbf{{All baselines, {model_name} "
         f"(higher accuracy is better{cond_suffix}).}} "
         f"Bold marks the best non-oracle per column. "
-        f"Subscripts are $\\pm 2\\sigma$ CI.}}")
+        f"Subscripts show $\\pm 2\\times$ the Monte Carlo standard error.}}")
     lines.append(f"\\label{{tab:wmv_{slug}_all}}")
     lines.append("\\scriptsize")
     lines.append("\\setlength{\\tabcolsep}{1.5pt}")

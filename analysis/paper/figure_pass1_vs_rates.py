@@ -8,7 +8,8 @@
 Three estimators share one inferential contract:
 
   * The point curve is the full-data fit.
-  * CIs at ``+/- ci_sigma * SE`` come from a joint cluster bootstrap
+  * Pointwise percentile CIs with Gaussian-equivalent coverage
+    ``2 * Phi(ci_sigma) - 1`` come from a joint cluster bootstrap
     that resamples whole problems (not trials). Within each resample
     both ``r_C`` and ``r_W`` are refit, so the discrimination gap
     ``D = r_C - r_W`` inherits the correct joint sampling distribution.
@@ -440,6 +441,7 @@ def plot(group_problems: dict[str, list[dict]], model_label: str,
          lowess_frac: float, lowess_it: int, seed: int,
          group_order: list[str] | None = None,
          group_color: dict[str, str] | None = None,
+         figure_height: float = 3.8,
          ) -> dict[str, dict[str, dict]]:
     """Render one panel and return GLM fit summaries.
 
@@ -451,7 +453,7 @@ def plot(group_problems: dict[str, list[dict]], model_label: str,
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharex=True)
         ax_rates, ax_d = axes
     elif panel == "rates":
-        fig, ax_rates = plt.subplots(figsize=(4.8, 3.8))
+        fig, ax_rates = plt.subplots(figsize=(4.8, figure_height))
         ax_d = None
     elif panel == "d":
         fig, ax_d = plt.subplots(figsize=(4.8, 3.8))
@@ -607,7 +609,7 @@ def main() -> None:
     ap.add_argument("--n-boot", type=int, default=1000,
                     help="Cluster-bootstrap replicates.")
     ap.add_argument("--ci-sigma", type=float, default=2.0,
-                    help="CI half-width in sigma units "
+                    help="Gaussian-equivalent coverage parameter for percentile CIs "
                          "(2.0 ~= 95.45%%; matches Tables 3 and 4).")
     ap.add_argument("--lowess-frac", type=float, default=0.5)
     ap.add_argument("--lowess-it", type=int, default=0,
@@ -657,6 +659,7 @@ def run_one(
     lowess_it: int = 0,
     seed: int = 0,
     no_title: bool = False,
+    figure_height: float = 3.8,
 ) -> dict[str, dict[str, dict]]:
     """Compute and emit one pass1_vs_rates panel.
 
@@ -705,7 +708,8 @@ def run_one(
                 n_boot=n_boot, sigma=ci_sigma, panel=panel,
                 show_title=not no_title,
                 lowess_frac=lowess_frac, lowess_it=lowess_it, seed=seed,
-                group_order=group_order, group_color=group_color)
+                group_order=group_order, group_color=group_color,
+                figure_height=figure_height)
 
 
 if __name__ == "__main__":

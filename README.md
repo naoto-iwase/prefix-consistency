@@ -27,7 +27,7 @@ Per-cell JSONLs and `wmv_result.json` files for all 5 models × 4 benchmarks und
 ```bash
 curl -L 'https://zenodo.org/records/20082164/files/prefix-consistency-data.zip?download=1' -o prefix-consistency-data.zip
 unzip prefix-consistency-data.zip   # creates data-self-judge/ and data-external-judge/
-uv sync                             # requires uv (https://docs.astral.sh/uv/)
+uv sync --locked                             # requires uv (https://docs.astral.sh/uv/)
 bash analysis/run_paper_all.sh
 ```
 

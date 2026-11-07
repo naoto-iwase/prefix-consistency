@@ -43,6 +43,11 @@ from _defs import (
 
 setup_tex_rendering()
 
+METHOD_DISPLAY = dict(METHOD_DISPLAY, standard_mv="Standard majority voting",
+                      prefix_cubic="Prefix consistency",
+                      ac_sweep="Adaptive Consistency",
+                      esc_sweep="Early-Stopping Self-Consistency")
+
 
 # Wider than square: x is log-tokens (2-4 decades), y is a narrow
 # accuracy band. Fixed margins (no bbox_inches='tight') keep the axes
@@ -218,6 +223,12 @@ def main():
         target = p1_acc + args.headline_alpha * gap
 
         ax.axhline(target * 100, ls=":", color="0.4", lw=0.8, zorder=1)
+        ax.annotate("Near-plateau target",
+                    xy=(0.02, target * 100), xycoords=ax.get_yaxis_transform(),
+                    xytext=(0, -5), textcoords="offset points",
+                    ha="left", va="top", fontsize=8, color="0.35",
+                    bbox=dict(facecolor="white", edgecolor="none", pad=1, alpha=0.9),
+                    zorder=20)
 
         def _fmt(t):
             if t >= 1e6:
@@ -250,11 +261,7 @@ def main():
         sorted_keys = sorted(crossings, key=lambda k: crossings[k])
         BASE_DY = 4         # offset_pt of innermost row
         ROW_DY = 12         # vertical spacing between rows
-        # Negative PAD allows label bboxes to abut or slightly overlap
-        # before stacking. Round-corner bboxes look generous on screen
-        # but the visible text is narrower; otherwise common cases like
-        # "57k" "95k" stack unnecessarily.
-        PAD_PX = -8
+        PAD_PX = 4
 
         # First pass: place all labels, render, measure widths, then drop.
         renderer = fig.canvas.get_renderer()
@@ -293,10 +300,12 @@ def main():
             placed.append((slot, cx, hw))
             slots.append(slot)
 
+        numeric_labels = {}
         for key, slot in zip(sorted_keys, slots):
             color = METHOD_COLORS.get(key, "#444")
             dy, va = _slot_offset(slot)
-            ax.annotate(_fmt(crossings[key]),
+
+            numeric_labels[key] = ax.annotate(_fmt(crossings[key]),
                         xy=(crossings[key], target * 100),
                         xytext=(0, dy),
                         textcoords="offset points",
@@ -304,7 +313,9 @@ def main():
                         fontsize=9, fontweight="bold", color=color,
                         zorder=20,
                         bbox=dict(boxstyle="round,pad=0.15",
-                                  fc="white", ec="none", alpha=0.85))
+                                  fc="white",
+                                  ec=color if key.startswith("prefix_") or key == "standard_mv" else "none",
+                                  linewidth=0.8, alpha=1))
 
         headline_pc_key = args.headline_pc_key
         if headline_pc_key is None:
@@ -336,17 +347,17 @@ def main():
         if speedup_ratio is not None:
             # Two-line title: line 1 = model/bench (small, gray title),
             # line 2 = speedup headline (bold, just above axes).
-            ax.set_title(title, fontsize=10, pad=18)
-            headline = (f"PC-WMV uses {speedup_ratio:.1f}$\\times$ fewer "
-                        f"tokens than Standard MV")
+            ax.set_title(title, fontsize=10, pad=20)
+            headline = (f"{speedup_ratio:.1f}$\\times$ fewer "
+                        f"tokens than standard majority voting")
             if plt.rcParams.get("text.usetex", False):
                 # fontweight="bold" is ignored in usetex mode; wrap with
                 # \textbf so LaTeX actually renders the headline bold.
                 headline = rf"\textbf{{{headline}}}"
-            ax.text(0.5, 1.01, headline,
+            headline_artist = ax.text(0.5, 1.01, headline,
                     transform=ax.transAxes,
                     ha="center", va="bottom",
-                    fontsize=10, fontweight="bold",
+                    fontsize=11, fontweight="bold",
                     color=speedup_color)
         else:
             ax.set_title(title, fontsize=10, pad=6)
@@ -357,6 +368,36 @@ def main():
         ax.legend(loc="lower right", fontsize=8, framealpha=0.92)
 
     fig.subplots_adjust(**COST_ACC_MARGINS)
+    if title and speedup_ratio is not None:
+        from matplotlib.path import Path as MplPath
+        from matplotlib.patches import PathPatch
+
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        headline_box = headline_artist.get_window_extent(renderer)
+        widths = []
+        for text in [f"{speedup_ratio:.1f}$\\times$ ", "fewer tokens", "majority voting", "majority", "voting"]:
+            if plt.rcParams.get("text.usetex", False):
+                text = rf"\textbf{{{text}}}"
+            probe = ax.text(0, 0, text, fontsize=headline_artist.get_fontsize(), fontweight="bold")
+            widths.append(probe.get_window_extent(renderer).width)
+            probe.remove()
+        offset = 16 * fig.dpi / 72
+        word_gap = widths[2] - widths[3] - widths[4]
+        for key, color, target_x in [
+            (headline_pc_key, speedup_color, headline_box.x0 + widths[0] + widths[1] / 2),
+            ("standard_mv", "black", headline_box.x1 - widths[4] - word_gap / 2),
+        ]:
+            label_box = numeric_labels[key].get_bbox_patch().get_window_extent(renderer)
+            start = np.array([label_box.x0, (label_box.y0 + label_box.y1) / 2])
+            end = np.array([target_x, headline_box.y0 - 2])
+            vertices = [start, start + [-offset, -offset * 0.6],
+                        end + [0, -offset], end]
+            vertices = ax.transAxes.inverted().transform(vertices)
+            ax.add_patch(PathPatch(MplPath(vertices, [MplPath.MOVETO, MplPath.CURVE4,
+                                                     MplPath.CURVE4, MplPath.CURVE4]),
+                                   transform=ax.transAxes, fill=False, color=color,
+                                   linewidth=0.8, clip_on=False, zorder=19))
     for fmt in args.formats:
         out = out_dir / f"{args.stem}.{fmt}"
         fig.savefig(out, dpi=300)
@@ -368,10 +409,15 @@ def main():
     if args.legend_out is not None:
         handles, labels = [], []
         from matplotlib.lines import Line2D
+        from textwrap import fill
         def _stacked_label(key):
             base = METHOD_DISPLAY.get(key, key)
+            base = fill(base, width=25, break_long_words=False, break_on_hyphens=False)
+            if key == "standard_mv":
+                base += "\n(also called self-consistency)"
             cite = METHOD_CITATIONS.get(key, "")
-            return f"{base}\n{cite}" if cite else base
+            label = f"{base}\n{cite}" if cite else base
+            return r"\begin{tabular}[t]{@{}l@{}}" + label.replace("\n", r"\\[0.5pt]") + r"\end{tabular}"
         for key in args.methods:
             if key not in series:
                 continue
@@ -392,6 +438,7 @@ def main():
                        ncol=len(handles), fontsize=10, frameon=False,
                        handlelength=1.6, columnspacing=1.0,
                        handletextpad=0.4, labelspacing=0.2)
+
         for fmt in args.formats:
             leg_out = args.legend_out.with_suffix(f".{fmt}")
             leg_out.parent.mkdir(parents=True, exist_ok=True)

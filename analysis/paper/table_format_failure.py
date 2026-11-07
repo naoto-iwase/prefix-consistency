@@ -193,16 +193,6 @@ def generate_tex(rows: list[dict], K: int, tau: float,
     for m in by_model:
         by_model[m].sort(key=lambda r: bench_sort_key(r["bench"]))
 
-    total_ifail = sum(r["init_fail"] for r in rows)
-    total_itot = sum(r["init_total"] for r in rows)
-    total_rfail = sum(r["regen_fail"] for r in rows)
-    total_rtot = sum(r["regen_total"] for r in rows)
-    verbal_totals: dict[str, tuple[int, int]] = {
-        key: (sum(r["verbal"][key][0] for r in rows),
-              sum(r["verbal"][key][1] for r in rows))
-        for key, _ in VERBAL_CONF_FIELDS
-    }
-
     # Column layout: l l | r | r r | r r r
     #                Model Dataset N [Boxed: Generations Continuations]
     #                                [Verbal: 0-100 Bin P(True)]
@@ -217,30 +207,16 @@ def generate_tex(rows: list[dict], K: int, tau: float,
     lines.append("\\begin{table}[!htbp]")
     lines.append("\\centering")
     lines.append(
-        "\\caption{\\textbf{Extraction failure rate.} "
-        "Boxed columns: percentage of generated answers for which the parser "
-        "found neither a \\texttt{\\textbackslash boxed\\{...\\}} expression "
-        "nor a usable numeric fallback. "
-        "Generations pools over (problem, sample) on the original full "
-        f"generation; Continuations pools over (problem, sample, regen) on "
-        f"$K{{=}}{K}$ completions from the truncation point onward "
-        f"($\\tau{{=}}{tau:g}$). "
-        "Verbal columns: percentage of secondary completions whose "
-        "confidence value could not be extracted (0--100 = CISC value, "
-        "Binary = ``Is your answer correct? 0/1'' verdict, "
-        "P(True) = logprob of the binary call's ``1'' token; the latter "
-        "two share the same secondary call). "
-        "Failure handling in downstream aggregators is described in "
-        "Appendix~\\ref{app:answer_extraction}. "
-        "Pooled totals across all 20 cells: "
-        f"{100*total_ifail/total_itot:.2f}\\% (Generations), "
-        f"{100*total_rfail/total_rtot:.2f}\\% (Continuations), "
-        f"{100*verbal_totals['verbal_binary'][0]/verbal_totals['verbal_binary'][1]:.2f}\\% (Binary), "
-        f"{100*verbal_totals['verbal_0_100'][0]/verbal_totals['verbal_0_100'][1]:.2f}\\% (0--100), "
-        f"{100*verbal_totals['p_true'][0]/verbal_totals['p_true'][1]:.2f}\\% (P(True)). "
-        "Boxed-extraction rates are flat across "
-        "$\\tau \\in \\{0.25, 0.50, 0.75\\}$ (within $0.05$ pp) on the cells "
-        "where multiple $\\tau$ are available.}")
+        "\\caption{\\textbf{Answer- and confidence-extraction failure rates (\\%).} "
+        "Generations and Continuations report failures to extract either a "
+        "boxed answer or a usable numeric fallback from initial generations "
+        "and regenerated continuations, respectively "
+        f"($\\tau{{=}}{tau:g}$, $K{{=}}{K}$). "
+        "Rates are pooled over problems and samples. Verbal columns report "
+        "missing confidence values from secondary calls: 0--100 is the CISC "
+        "score, Binary the 0/1 correctness verdict, and P(True) the "
+        "log-probability of the binary call's ``1'' token. Binary and P(True) "
+        "share the same call.}")
     lines.append("\\label{tab:format_failure}")
     lines.append("\\footnotesize")
     lines.append("\\setlength{\\tabcolsep}{4pt}")

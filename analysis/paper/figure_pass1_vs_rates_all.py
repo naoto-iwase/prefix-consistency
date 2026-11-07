@@ -121,8 +121,8 @@ def _render_table(rows: list[tuple[str, str, dict]],
         r" & \multicolumn{2}{c}{$\beta(r_C)$}"
         r" & \multicolumn{2}{c}{$\beta(r_W)$} \\",
         r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
-        r" & & $\hat\beta$ [$2\sigma$ CI] & $p$"
-        r"   & $\hat\beta$ [$2\sigma$ CI] & $p$ \\",
+        r" & & $\hat\beta$ [CI] & $p$"
+        r"   & $\hat\beta$ [CI] & $p$ \\",
         r"\midrule",
     ]
     rows_per_model: dict[str, int] = defaultdict(int)
@@ -159,7 +159,7 @@ def _render_table(rows: list[tuple[str, str, dict]],
 CAPTION_DOMAIN = (
     r"\textbf{Logistic GLM slope estimates on "
     r"$\textnormal{logit}(r) = \beta_0 + \beta \cdot$ "
-    r"\textnormal{Pass@1} per (model, category).} $2\sigma$ CIs are from "
+    r"\textnormal{Pass@1} per (model, category).} Bootstrap percentile CIs are from "
     r"cluster bootstrap over problems (1000 replicates). The $p$-column "
     r"gives the two-sided bootstrap $p$-value for $H_0: \beta = 0$, with "
     r"``$<$.001'' indicating that no replicate crossed zero."
@@ -169,7 +169,7 @@ CAPTION_BENCH = (
     r"$\textnormal{logit}(r) = \beta_0 + \beta \cdot$ "
     r"\textnormal{Pass@1}.} Per-benchmark variant of "
     r"Table~\ref{tab:glm_beta}, fit on each (model, benchmark) cell "
-    r"separately. $2\sigma$ CIs from a cluster bootstrap over problems "
+    r"separately. Bootstrap percentile CIs from a cluster bootstrap over problems "
     r"(1000 replicates), and two-sided bootstrap $p$-values for "
     r"$H_0: \beta = 0$ (``$<$.001'' indicates that no replicate crossed "
     r"zero)."
@@ -241,6 +241,12 @@ def main() -> None:
                 condition=args.condition, model_label=model_label,
                 method=method, group=group, panel="rates",
                 n_boot=args.n_boot, seed=args.seed, no_title=False,
+                figure_height=(
+                    3.5 if method == "glm" and group == "domain"
+                    and model_label in {"GPT-OSS-120B", "Nemotron3-30B",
+                                        "Ministral3-14B"}
+                    else 3.8
+                ),
             )
             if method != "glm" or args.no_tex:
                 continue

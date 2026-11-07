@@ -431,8 +431,7 @@ def generate_canonical_tex(
     lines.append(
         f"\\caption{{\\textbf{{Weighted majority voting accuracy at fixed "
         f"token budget $B$ (higher is better{cond_suffix}).}} Each method's "
-        f"accuracy at $B \\in \\{{{tp_list_str}\\}}$ tokens sampled from the "
-        f"shared pool, with the best per (model, $B$) column in bold.}}")
+        f"accuracy at $B \\in \\{{{tp_list_str}\\}}$ tokens, with the best per (model, $B$) column in bold.}}")
     lines.append(f"\\label{{{label}}}")
     lines.append("\\scriptsize")
     lines.append("\\setlength{\\tabcolsep}{2.2pt}")

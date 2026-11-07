@@ -119,14 +119,14 @@ uv run --script paper/figure_cost_accuracy.py \
     "$DATA_ROOT/gpt-oss-120b_frontierscience_olympiad_jsonl/" \
     --condition "$CONDITION" --headline-alpha 0.99 \
     --xlim 10000 3000000 --ylim 41 51 \
-    -o "$FIGURES" --stem fig1_ca_120b_fsci --formats pdf \
+    -o "$FIGURES" --stem cost_accuracy_gpt_oss_120b_frontierscience --formats pdf \
     --legend-out "$FIGURES/cost_accuracy_legend" \
     --title "GPT-OSS-120B / FrontierScience-Olympiad"
 uv run --script paper/figure_cost_accuracy.py \
     "$DATA_ROOT/Ministral-3-14B-Reasoning-2512_aime2025_jsonl/" \
     --condition "$CONDITION" --headline-alpha 0.99 \
     --xlim 30000 10000000 --ylim 45 62 \
-    -o "$FIGURES" --stem fig1_ca_14b_aime --formats pdf \
+    -o "$FIGURES" --stem cost_accuracy_ministral3_14b_aime2025 --formats pdf \
     --no-legend \
     --title "Ministral3-14B / AIME 2025"
 
@@ -198,8 +198,8 @@ if [ -d "$EXTERNAL_DATA_ROOT" ]; then
     uv run --script paper/figure_judge_robustness.py \
         --self-root "$DATA_ROOT" \
         --external-root "$EXTERNAL_DATA_ROOT" \
-        --out-fig-lead "$FIGURES/fig_judge_robustness_lead.pdf" \
-        --out-fig-grid "$FIGURES/fig_judge_robustness_grid.pdf" \
+        --out-fig-lead "$FIGURES/judge_robustness_summary.pdf" \
+        --out-fig-grid "$FIGURES/judge_robustness_grid.pdf" \
         --out-table    "$TABLES/table_judge_robustness.tex"
 else
     echo "=== [21/21] figure_judge_robustness SKIPPED (EXTERNAL_DATA_ROOT=$EXTERNAL_DATA_ROOT not found) ==="

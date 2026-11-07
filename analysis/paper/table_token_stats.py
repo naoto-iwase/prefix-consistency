@@ -251,11 +251,11 @@ def generate_tex(rows: list[dict], K: int,
         "Continuations are completions from the truncation point onward "
         f"($K{{=}}{K}$). "
         "Verbal queries are secondary completions on each init sample: "
-        "0--100 elicits the CISC confidence value, Binary elicits a 0/1 "
-        "verdict (the binary completion's logprob is also the P(True) "
-        "signal). "
-        "All values are means of actual generated tokens over every "
-        "(problem, sample) pair. $N$ is the number of answers per problem.}")
+        "0--100 elicits the confidence value, Binary serves Verbal binary and P(True). "
+        "Values are means of stored actual generated-token counts, excluding missing counts. "
+        "Verbal-query lengths include output after the extraction point and differ from the "
+        "minimum-extraction costs charged in the budget evaluation "
+        "(Appendix~\\ref{app:baseline_impl}). $N$ is the number of answers per problem.}")
     lines.append("\\label{tab:token_stats}")
     lines.append("\\scriptsize")
     lines.append("\\setlength{\\tabcolsep}{4pt}")

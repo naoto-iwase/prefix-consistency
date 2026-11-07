@@ -233,9 +233,12 @@ def generate_latex(rows, condition):
         r"checking $\mathrm{A1}$ and $\mathrm{A2}$ for every wrong $a$. "
         r"All probabilities are macro-averaged: each problem in $\mathcal{Q}'$ "
         r"contributes one indicator per event. "
-        r"Theorem~\ref{thm:convergence} predicts $\Pr[\Delta_{w^{(n)}} > 0 \mid \mathrm{A1} \cap \mathrm{A2}] = 1$ "
-        r"for every convex $w$. The last three columns report the weaker "
-        r"$\Pr[\Delta_{w^{(n)}} > 0 \mid \mathrm{A1}]$ for $w^{(n)}(c) = c^n$, $n \in \{1, 2, 3\}$.}")
+        r"Theorem~\ref{thm:convergence} predicts that $a^\star$ uniquely maximizes $\Phi_w$ "
+        r"under $\mathrm{A1}\cap\mathrm{A2}$ for every convex nonnegative $w$ "
+        r"with $w(0)=0$ and $w(1)>0$. The last three columns report "
+        r"$\Pr[\Delta_{w^{(n)}} > 0 \mid \mathrm{A1}]$ for $w^{(n)}(c) = c^n$, "
+        r"$n \in \{1, 2, 3\}$. At $n=1$, $\Delta_{w^{(1)}}>0$ is exactly "
+        r"$\mathrm{A2}$; only $n=2,3$ can relax that condition under $\mathrm{A1}$.}")
     lines.append(r"\label{tab:assumption}")
     lines.append(r"\small")
     col_spec = "@{}llrrrrrr@{}"

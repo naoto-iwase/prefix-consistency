@@ -6,10 +6,10 @@
 """Sensitivity table: verbal-confidence AUROC under drop vs median-imputed.
 
 Background. The main AUROC table (``table_auroc.tex``) drops samples
-whose verbal score failed to parse, while the WMV pipeline imputes the
-per-problem median for the same failures so the parsed answer still
-casts a neutrally-weighted vote (Appendix~I; Appendix~E
-``app:baseline_impl``). The two failure-handling modes can disagree
+whose verbal score failed to parse. This sensitivity analysis compares
+dropping them with per-problem median imputation. The actual WMV pipeline
+instead uses fixed defaults (Appendix~E ``app:baseline_impl``).
+The two failure-handling modes can disagree
 when the failure rate is high, which is the case for Verbal 0--100 on
 GPT-OSS and Nemotron3-30B (19--56 percent).
 
@@ -190,23 +190,17 @@ def generate_table(entries: list[dict], models: list[str]) -> str:
 
     lines = []
     lines.append("% Verbal-confidence AUROC sensitivity (drop vs imputed)")
-    lines.append("\\begin{table}")
+    lines.append("\\begin{table}[!htbp]")
     lines.append("\\centering")
     lines.append(
         "\\caption{\\textbf{Verbal-confidence "
         "$\\overline{\\mathrm{AUROC}}$ sensitivity to failure handling.} "
-        "For Verbal 0--100 and Verbal binary, macro-averaged "
-        "$\\overline{\\mathrm{AUROC}}$ under "
-        "(i)~\\emph{drop}, the convention used by "
-        "Table~\\ref{tab:auroc} that excludes samples whose verbal "
-        "score failed to parse, and (ii)~\\emph{imputed}, the "
-        "convention used by the WMV pipeline that substitutes the "
-        "per-problem median of the non-missing scores so the parsed "
-        "answer still casts a neutrally-weighted vote "
-        "(Appendix~\\ref{app:baseline_impl}). "
-        "Per-cell verbal-extraction failure rates are shown for "
-        "context. Cells where every sample fails ($\\mathrm{fail}=100\\%$) "
-        "leave both modes undefined (``--'').}")
+        "For Verbal 0--100 and Verbal binary, \\emph{drop} excludes samples "
+        "with unparseable scores, as in Table~\\ref{tab:auroc}. "
+        "\\emph{Imputed} replaces missing scores with the per-problem "
+        "median of non-missing scores. This sensitivity variant differs from WMV's fixed defaults "
+        "(Appendix~\\ref{app:baseline_impl}). Rows labeled ``fail'' give "
+        "missing-score percentages among samples with usable extracted answers.}")
     lines.append("\\label{tab:auroc_verbal_sensitivity}")
     lines.append("\\footnotesize")
     lines.append("\\setlength{\\tabcolsep}{1.5pt}")

@@ -511,7 +511,7 @@ def generate_tau_table(rows: list[dict], caption_note: str = "",
     n_rate_cols = len(RATE_COLS)
 
     lines = []
-    lines.append(r"\begin{table}[H]")
+    lines.append(r"\begin{table}[!htbp]")
     # Tau mode reports r_C, r_W, D, AUROC; phi_{WC} is omitted to keep
     # the table compact and aligned with the caption / main.tex narrative.
     rate_cols = [c for c in RATE_COLS if c[0] != "w_to_c"]

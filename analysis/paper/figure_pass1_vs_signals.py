@@ -16,7 +16,8 @@ curves per domain:
 Three estimators share one inferential contract:
 
   * The point curve is the full-data fit.
-  * CIs at ``+/- ci_sigma * SE`` come from a joint cluster bootstrap
+  * Pointwise percentile CIs with Gaussian-equivalent coverage
+    ``2 * Phi(ci_sigma) - 1`` come from a joint cluster bootstrap
     that resamples whole problems. Within each resample both curves are
     refit, so the gap between them inherits the correct joint sampling
     distribution.
@@ -440,7 +441,7 @@ def main() -> None:
     ap.add_argument("--n-bins", type=int, default=5)
     ap.add_argument("--n-boot", type=int, default=1000)
     ap.add_argument("--ci-sigma", type=float, default=2.0,
-                    help="CI half-width in sigma units "
+                    help="Gaussian-equivalent coverage parameter for percentile CIs "
                          "(2.0 ~= 95.45%%).")
     ap.add_argument("--lowess-frac", type=float, default=0.5)
     ap.add_argument("--lowess-it", type=int, default=0)
